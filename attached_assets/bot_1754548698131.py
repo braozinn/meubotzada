@@ -46,7 +46,7 @@ async def adicionar_saldo(interaction: discord.Interaction, usuario: discord.Use
     id_str = str(usuario.id)
     dados["saldos"][id_str] = dados["saldos"].get(id_str, 0) + valor
     salvar_dados(dados)
-    await interaction.response.send_message(f"💰 Adicionado {formatar_numero(valor)} ao saldo de {usuario.display_name}.")
+    await interaction.response.send_message(f"💰 Adicionado {formatar_numero(valor)} ao saldo de {usuario.mention}.")
 
 @tree.command(name="remover_saldo", description="Remove saldo de um usuário")
 @app_commands.describe(usuario="Usuário que vai ter saldo removido", valor="Valor a remover")
@@ -56,13 +56,13 @@ async def remover_saldo(interaction: discord.Interaction, usuario: discord.User,
     saldo_atual = dados["saldos"].get(id_str, 0)
     dados["saldos"][id_str] = saldo_atual - valor
     salvar_dados(dados)
-    await interaction.response.send_message(f"💸 Removido {formatar_numero(valor)} do saldo de {usuario.display_name}. Novo saldo: {formatar_numero(dados['saldos'][id_str])}")
+    await interaction.response.send_message(f"💸 Removido {formatar_numero(valor)} do saldo de {usuario.mention}. Novo saldo: {formatar_numero(dados['saldos'][id_str])}")
 
 @tree.command(name="saldo", description="Mostra seu saldo atual")
 async def saldo(interaction: discord.Interaction):
     dados = carregar_dados()
     saldo_usuario = dados["saldos"].get(str(interaction.user.id), 0)
-    await interaction.response.send_message(f"💳 {interaction.user.display_name}, seu saldo é: {formatar_numero(saldo_usuario)}")
+    await interaction.response.send_message(f"💳 {interaction.user.mention}, seu saldo é: {formatar_numero(saldo_usuario)}")
 
 @tree.command(name="registrar_loot", description="Registra um loot e divide entre os participantes")
 @app_commands.describe(prata="Prata obtida", loot="Valor do loot", repair="Custos de reparo", participantes="Número de participantes")
@@ -94,7 +94,7 @@ async def listar_saldos(interaction: discord.Interaction):
     linhas = []
     for user_id, saldo in dados["saldos"].items():
         user = await client.fetch_user(int(user_id))
-        linhas.append(f"{user.name} – {formatar_numero(saldo)}")
+        linhas.append(f"{user.mention} – {formatar_numero(saldo)}")
     await interaction.response.send_message("📒 **Saldos atuais:**\n" + "\n".join(linhas))
 
 @tree.command(name="resetar", description="(Admin) Reseta os saldos e taxa")
