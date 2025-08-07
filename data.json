@@ -1,0 +1,15 @@
+{
+    "taxa": 10,
+    "saldos": {},
+    "transactions": [],
+    "stats": {
+        "total_loots": 0,
+        "total_value": 0,
+        "total_participants": 0,
+        "last_reset": null
+    },
+    "settings": {
+        "auto_backup": true,
+        "max_transaction_history": 1000
+    }
+}
