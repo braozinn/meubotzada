@@ -21,4 +21,4 @@ author = "agent"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "pip install -r attached_assets/requirements_1754547610662.txt && python attached_assets/bot_1754547610662.py"
+args = "pip install -r attached_assets/requirements_1754548698132.txt && python attached_assets/bot_1754548698131.py"

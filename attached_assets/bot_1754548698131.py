@@ -1,0 +1,91 @@
+
+import discord
+from discord import app_commands
+import json
+import os
+
+intents = discord.Intents.default()
+client = discord.Client(intents=intents)
+tree = app_commands.CommandTree(client)
+
+GUILD_ID = None  # Substitua por um ID de servidor específico se quiser registrar localmente
+
+def carregar_dados():
+    with open('data.json', 'r') as f:
+        return json.load(f)
+
+def salvar_dados(dados):
+    with open('data.json', 'w') as f:
+        json.dump(dados, f, indent=4)
+
+@client.event
+async def on_ready():
+    print(f'🤖 Bot conectado como {client.user}')
+    try:
+        synced = await tree.sync()
+        print(f'Slash commands sincronizados: {[cmd.name for cmd in synced]}')
+    except Exception as e:
+        print(f'Erro ao sincronizar comandos: {e}')
+
+@tree.command(name="alterar_taxa", description="Altera a taxa do split")
+@app_commands.describe(nova_taxa="Nova taxa (%)")
+async def alterar_taxa(interaction: discord.Interaction, nova_taxa: int):
+    dados = carregar_dados()
+    dados["taxa"] = nova_taxa
+    salvar_dados(dados)
+    await interaction.response.send_message(f"✅ Taxa de split alterada para {nova_taxa}%")
+
+@tree.command(name="adicionar_saldo", description="Adiciona saldo para um usuário")
+@app_commands.describe(usuario="Usuário que vai receber", valor="Valor a adicionar")
+async def adicionar_saldo(interaction: discord.Interaction, usuario: discord.User, valor: int):
+    dados = carregar_dados()
+    id_str = str(usuario.id)
+    dados["saldos"][id_str] = dados["saldos"].get(id_str, 0) + valor
+    salvar_dados(dados)
+    await interaction.response.send_message(f"💰 Adicionado {valor} ao saldo de {usuario.display_name}.")
+
+@tree.command(name="saldo", description="Mostra seu saldo atual")
+async def saldo(interaction: discord.Interaction):
+    dados = carregar_dados()
+    saldo_usuario = dados["saldos"].get(str(interaction.user.id), 0)
+    await interaction.response.send_message(f"💳 {interaction.user.display_name}, seu saldo é: {saldo_usuario}")
+
+@tree.command(name="registrar_loot", description="Registra um loot e divide entre os participantes")
+@app_commands.describe(total="Loot total", sacolinhas="Prata nas sacolinhas", participantes="Número de participantes")
+async def registrar_loot(interaction: discord.Interaction, total: int, sacolinhas: int, participantes: int):
+    dados = carregar_dados()
+    taxa = dados["taxa"]
+    liquido = total - sacolinhas
+    com_taxa = liquido * (1 - taxa / 100)
+    por_pessoa = int(com_taxa / participantes)
+
+    await interaction.response.send_message(
+        f"💰 Loot total: {total}\n"
+        f"🪙 Prata nas sacolinhas: {sacolinhas}\n"
+        f"👥 Participantes: {participantes}\n"
+        f"📊 Taxa atual: {taxa}%\n"
+        f"📤 Valor por pessoa: {por_pessoa}"
+    )
+
+@tree.command(name="listar_saldos", description="Mostra a lista de todos os saldos")
+async def listar_saldos(interaction: discord.Interaction):
+    dados = carregar_dados()
+    if not dados["saldos"]:
+        await interaction.response.send_message("📭 Nenhum saldo registrado.")
+        return
+    linhas = []
+    for user_id, saldo in dados["saldos"].items():
+        user = await client.fetch_user(int(user_id))
+        linhas.append(f"{user.name} – {saldo}")
+    await interaction.response.send_message("📒 **Saldos atuais:**\n" + "\n".join(linhas))
+
+@tree.command(name="resetar", description="(Admin) Reseta os saldos e taxa")
+async def resetar(interaction: discord.Interaction):
+    if not interaction.user.guild_permissions.administrator:
+        await interaction.response.send_message("❌ Você não tem permissão para isso.", ephemeral=True)
+        return
+    dados = {"taxa": 10, "saldos": {}}
+    salvar_dados(dados)
+    await interaction.response.send_message("⚠️ Todos os saldos e configurações foram resetados.")
+
+client.run(os.getenv("TOKEN"))
