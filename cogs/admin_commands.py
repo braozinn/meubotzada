@@ -20,8 +20,8 @@ class AdminCommands(commands.Cog):
         """
         Altera a taxa de split do guild (apenas moderadores).
         
-        Uso: !alterar_taxa <nova_taxa>
-        Exemplo: !alterar_taxa 15
+        Uso: /alterar_taxa <nova_taxa>
+        Exemplo: /alterar_taxa 15
         """
         try:
             if nova_taxa < 0 or nova_taxa > 100:
@@ -69,7 +69,7 @@ class AdminCommands(commands.Cog):
         """
         Reseta todos os dados do bot (apenas administradores).
         
-        Uso: !resetar
+        Uso: /resetar
         ATENÇÃO: Esta ação é irreversível!
         """
         try:
@@ -149,7 +149,7 @@ class AdminCommands(commands.Cog):
         """
         Cria um backup manual dos dados.
         
-        Uso: !backup
+        Uso: /backup
         """
         try:
             self.data_manager._create_backup()
@@ -173,8 +173,8 @@ class AdminCommands(commands.Cog):
         """
         Restaura dados de um backup.
         
-        Uso: !restore [nome_do_backup]
-        Exemplo: !restore data_backup_20231207_143022.json
+        Uso: /restore [nome_do_backup]
+        Exemplo: /restore data_backup_20231207_143022.json
         """
         try:
             available_backups = self.data_manager.list_backups()
@@ -188,7 +188,7 @@ class AdminCommands(commands.Cog):
                 # Show available backups
                 embed = discord.Embed(
                     title="📁 Backups Disponíveis",
-                    description="Use `!restore <nome_do_arquivo>` para restaurar:",
+                    description="Use `/restore <nome_do_arquivo>` para restaurar:",
                     color=0x0099ff
                 )
                 
@@ -271,7 +271,7 @@ class AdminCommands(commands.Cog):
         """
         Mostra estatísticas gerais do guild.
         
-        Uso: !stats
+        Uso: /stats
         """
         try:
             data = self.data_manager.load_data()

@@ -15,7 +15,7 @@ logger = logging.getLogger(__name__)
 # Bot configuration
 intents = discord.Intents.default()
 intents.message_content = True
-bot = commands.Bot(command_prefix='!', intents=intents, help_command=None)
+bot = commands.Bot(command_prefix='/', intents=intents, help_command=None)
 
 # Initialize data manager
 data_manager = DataManager()
@@ -40,21 +40,21 @@ async def on_command_error(ctx, error):
     if isinstance(error, commands.CommandNotFound):
         embed = discord.Embed(
             title="❌ Comando não encontrado",
-            description="Use `!help` para ver os comandos disponíveis.",
+            description="Use `/help` para ver os comandos disponíveis.",
             color=0xff0000
         )
         await ctx.send(embed=embed)
     elif isinstance(error, commands.MissingRequiredArgument):
         embed = discord.Embed(
             title="❌ Argumentos insuficientes",
-            description=f"Parâmetro obrigatório: `{error.param.name}`\nUse `!help {ctx.command}` para mais informações.",
+            description=f"Parâmetro obrigatório: `{error.param.name}`\nUse `/help {ctx.command}` para mais informações.",
             color=0xff0000
         )
         await ctx.send(embed=embed)
     elif isinstance(error, commands.BadArgument):
         embed = discord.Embed(
             title="❌ Argumento inválido",
-            description="Verifique se os valores inseridos estão corretos.\nUse `!help` para ver exemplos.",
+            description="Verifique se os valores inseridos estão corretos.\nUse `/help` para ver exemplos.",
             color=0xff0000
         )
         await ctx.send(embed=embed)
@@ -82,12 +82,12 @@ async def help_command(ctx, command_name=None):
         command = bot.get_command(command_name)
         if command:
             embed = discord.Embed(
-                title=f"📖 Ajuda - !{command.name}",
+                title=f"📖 Ajuda - /{command.name}",
                 description=command.help or "Nenhuma descrição disponível.",
                 color=0x00ff00
             )
             if command.usage:
-                embed.add_field(name="Uso", value=f"`!{command.name} {command.usage}`", inline=False)
+                embed.add_field(name="Uso", value=f"`/{command.name} {command.usage}`", inline=False)
         else:
             embed = discord.Embed(
                 title="❌ Comando não encontrado",
@@ -104,23 +104,23 @@ async def help_command(ctx, command_name=None):
         
         embed.add_field(
             name="💰 Loot Management",
-            value="`!registrar_loot` - Registra um novo loot\n`!distribuir_loot` - Distribui loot automaticamente",
+            value="`/registrar_loot` - Registra um novo loot\n`/distribuir_loot` - Distribui loot automaticamente",
             inline=False
         )
         
         embed.add_field(
             name="💳 Saldos",
-            value="`!saldo` - Ver seu saldo\n`!adicionar_saldo` - Adicionar saldo\n`!listar_saldos` - Listar todos os saldos\n`!historico` - Ver histórico de transações",
+            value="`/saldo` - Ver seu saldo\n`/adicionar_saldo` - Adicionar saldo\n`/listar_saldos` - Listar todos os saldos\n`/historico` - Ver histórico de transações",
             inline=False
         )
         
         embed.add_field(
             name="⚙️ Administração",
-            value="`!alterar_taxa` - Alterar taxa de split\n`!resetar` - Resetar dados\n`!backup` - Criar backup\n`!restore` - Restaurar backup\n`!stats` - Estatísticas do guild",
+            value="`/alterar_taxa` - Alterar taxa de split\n`/resetar` - Resetar dados\n`/backup` - Criar backup\n`/restore` - Restaurar backup\n`/stats` - Estatísticas do guild",
             inline=False
         )
         
-        embed.set_footer(text="Use !help <comando> para detalhes específicos")
+        embed.set_footer(text="Use /help <comando> para detalhes específicos")
     
     await ctx.send(embed=embed)
 

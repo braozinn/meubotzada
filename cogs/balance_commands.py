@@ -19,8 +19,8 @@ class BalanceCommands(commands.Cog):
         """
         Mostra o saldo de um usuário.
         
-        Uso: !saldo [@usuário]
-        Exemplo: !saldo @João (ou apenas !saldo para ver seu próprio saldo)
+        Uso: /saldo [@usuário]
+        Exemplo: /saldo @João (ou apenas /saldo para ver seu próprio saldo)
         """
         try:
             target_user = membro or ctx.author
@@ -69,8 +69,8 @@ class BalanceCommands(commands.Cog):
         """
         Adiciona saldo a um usuário (apenas moderadores).
         
-        Uso: !adicionar_saldo @usuário <valor>
-        Exemplo: !adicionar_saldo @João 50000
+        Uso: /adicionar_saldo @usuário <valor>
+        Exemplo: /adicionar_saldo @João 50000
         """
         try:
             if valor == 0:
@@ -124,8 +124,8 @@ class BalanceCommands(commands.Cog):
         """
         Lista todos os saldos registrados com paginação.
         
-        Uso: !listar_saldos [página]
-        Exemplo: !listar_saldos 2
+        Uso: /listar_saldos [página]
+        Exemplo: /listar_saldos 2
         """
         try:
             data = self.data_manager.load_data()
@@ -201,8 +201,8 @@ class BalanceCommands(commands.Cog):
         """
         Mostra o histórico de transações de um usuário.
         
-        Uso: !historico [@usuário] [limite]
-        Exemplo: !historico @João 20
+        Uso: /historico [@usuário] [limite]
+        Exemplo: /historico @João 20
         """
         try:
             target_user = membro or ctx.author

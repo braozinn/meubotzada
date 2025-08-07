@@ -18,8 +18,8 @@ class LootCommands(commands.Cog):
         """
         Registra um novo loot e mostra os cálculos.
         
-        Uso: !registrar_loot <total> <sacolinhas> <participantes>
-        Exemplo: !registrar_loot 1000000 50000 5
+        Uso: /registrar_loot <total> <sacolinhas> <participantes>
+        Exemplo: /registrar_loot 1000000 50000 5
         """
         try:
             # Validate inputs
@@ -84,8 +84,8 @@ class LootCommands(commands.Cog):
         """
         Distribui loot automaticamente entre os participantes mencionados.
         
-        Uso: !distribuir_loot <total> <sacolinhas> @user1 @user2 @user3...
-        Exemplo: !distribuir_loot 1000000 50000 @João @Maria @Pedro
+        Uso: /distribuir_loot <total> <sacolinhas> @user1 @user2 @user3...
+        Exemplo: /distribuir_loot 1000000 50000 @João @Maria @Pedro
         """
         try:
             # Validate inputs
