@@ -44,6 +44,16 @@ async def adicionar_saldo(interaction: discord.Interaction, usuario: discord.Use
     salvar_dados(dados)
     await interaction.response.send_message(f"💰 Adicionado {valor} ao saldo de {usuario.display_name}.")
 
+@tree.command(name="remover_saldo", description="Remove saldo de um usuário")
+@app_commands.describe(usuario="Usuário que vai ter saldo removido", valor="Valor a remover")
+async def remover_saldo(interaction: discord.Interaction, usuario: discord.User, valor: int):
+    dados = carregar_dados()
+    id_str = str(usuario.id)
+    saldo_atual = dados["saldos"].get(id_str, 0)
+    dados["saldos"][id_str] = saldo_atual - valor
+    salvar_dados(dados)
+    await interaction.response.send_message(f"💸 Removido {valor} do saldo de {usuario.display_name}. Novo saldo: {dados['saldos'][id_str]}")
+
 @tree.command(name="saldo", description="Mostra seu saldo atual")
 async def saldo(interaction: discord.Interaction):
     dados = carregar_dados()
