@@ -92,7 +92,10 @@ async def listar_saldos(interaction: discord.Interaction):
         await interaction.response.send_message("📭 Nenhum saldo registrado.")
         return
     linhas = []
-    for user_id, saldo in dados["saldos"].items():
+    # Sort saldos by value (highest to lowest)
+    saldos_ordenados = sorted(dados["saldos"].items(), key=lambda x: x[1], reverse=True)
+    
+    for user_id, saldo in saldos_ordenados:
         user = await client.fetch_user(int(user_id))
         linhas.append(f"{user.mention} – {formatar_numero(saldo)}")
     await interaction.response.send_message("📒 **Saldos atuais:**\n" + "\n".join(linhas))
