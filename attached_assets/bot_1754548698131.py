@@ -51,17 +51,19 @@ async def saldo(interaction: discord.Interaction):
     await interaction.response.send_message(f"💳 {interaction.user.display_name}, seu saldo é: {saldo_usuario}")
 
 @tree.command(name="registrar_loot", description="Registra um loot e divide entre os participantes")
-@app_commands.describe(total="Loot total", sacolinhas="Prata nas sacolinhas", repair="Custos de reparo", participantes="Número de participantes")
-async def registrar_loot(interaction: discord.Interaction, total: int, sacolinhas: int, repair: int, participantes: int):
+@app_commands.describe(prata="Prata obtida", loot="Valor do loot", repair="Custos de reparo", participantes="Número de participantes")
+async def registrar_loot(interaction: discord.Interaction, prata: int, loot: int, repair: int, participantes: int):
     dados = carregar_dados()
     taxa = dados["taxa"]
-    liquido = total - sacolinhas - repair
+    loot_total = prata + loot
+    liquido = loot_total - repair
     com_taxa = liquido * (1 - taxa / 100)
     por_pessoa = int(com_taxa / participantes)
 
     await interaction.response.send_message(
-        f"💰 Loot total: {total}\n"
-        f"🪙 Prata nas sacolinhas: {sacolinhas}\n"
+        f"🪙 Prata: {prata}\n"
+        f"⚔️ Loot: {loot}\n"
+        f"💰 Loot total: {loot_total}\n"
         f"🔧 Custos de reparo: {repair}\n"
         f"💎 Líquido: {liquido}\n"
         f"👥 Participantes: {participantes}\n"
