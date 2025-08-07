@@ -10,6 +10,10 @@ tree = app_commands.CommandTree(client)
 
 GUILD_ID = None  # Substitua por um ID de servidor específico se quiser registrar localmente
 
+def formatar_numero(numero):
+    """Formata número com pontos como separadores de milhares"""
+    return f"{numero:,}".replace(',', '.')
+
 def carregar_dados():
     with open('data.json', 'r') as f:
         return json.load(f)
@@ -42,7 +46,7 @@ async def adicionar_saldo(interaction: discord.Interaction, usuario: discord.Use
     id_str = str(usuario.id)
     dados["saldos"][id_str] = dados["saldos"].get(id_str, 0) + valor
     salvar_dados(dados)
-    await interaction.response.send_message(f"💰 Adicionado {valor} ao saldo de {usuario.display_name}.")
+    await interaction.response.send_message(f"💰 Adicionado {formatar_numero(valor)} ao saldo de {usuario.display_name}.")
 
 @tree.command(name="remover_saldo", description="Remove saldo de um usuário")
 @app_commands.describe(usuario="Usuário que vai ter saldo removido", valor="Valor a remover")
@@ -52,13 +56,13 @@ async def remover_saldo(interaction: discord.Interaction, usuario: discord.User,
     saldo_atual = dados["saldos"].get(id_str, 0)
     dados["saldos"][id_str] = saldo_atual - valor
     salvar_dados(dados)
-    await interaction.response.send_message(f"💸 Removido {valor} do saldo de {usuario.display_name}. Novo saldo: {dados['saldos'][id_str]}")
+    await interaction.response.send_message(f"💸 Removido {formatar_numero(valor)} do saldo de {usuario.display_name}. Novo saldo: {formatar_numero(dados['saldos'][id_str])}")
 
 @tree.command(name="saldo", description="Mostra seu saldo atual")
 async def saldo(interaction: discord.Interaction):
     dados = carregar_dados()
     saldo_usuario = dados["saldos"].get(str(interaction.user.id), 0)
-    await interaction.response.send_message(f"💳 {interaction.user.display_name}, seu saldo é: {saldo_usuario}")
+    await interaction.response.send_message(f"💳 {interaction.user.display_name}, seu saldo é: {formatar_numero(saldo_usuario)}")
 
 @tree.command(name="registrar_loot", description="Registra um loot e divide entre os participantes")
 @app_commands.describe(prata="Prata obtida", loot="Valor do loot", repair="Custos de reparo", participantes="Número de participantes")
@@ -71,14 +75,14 @@ async def registrar_loot(interaction: discord.Interaction, prata: int, loot: int
     por_pessoa = int(com_taxa / participantes)
 
     await interaction.response.send_message(
-        f"🪙 Prata: {prata}\n"
-        f"⚔️ Loot: {loot}\n"
-        f"💰 Loot total: {loot_total}\n"
-        f"🔧 Custos de reparo: {repair}\n"
-        f"💎 Líquido: {liquido}\n"
+        f"🪙 Prata: {formatar_numero(prata)}\n"
+        f"⚔️ Loot: {formatar_numero(loot)}\n"
+        f"💰 Loot total: {formatar_numero(loot_total)}\n"
+        f"🔧 Custos de reparo: {formatar_numero(repair)}\n"
+        f"💎 Líquido: {formatar_numero(liquido)}\n"
         f"👥 Participantes: {participantes}\n"
         f"📊 Taxa atual: {taxa}%\n"
-        f"📤 Valor por pessoa: {por_pessoa}"
+        f"📤 Valor por pessoa: {formatar_numero(por_pessoa)}"
     )
 
 @tree.command(name="listar_saldos", description="Mostra a lista de todos os saldos")
@@ -90,7 +94,7 @@ async def listar_saldos(interaction: discord.Interaction):
     linhas = []
     for user_id, saldo in dados["saldos"].items():
         user = await client.fetch_user(int(user_id))
-        linhas.append(f"{user.name} – {saldo}")
+        linhas.append(f"{user.name} – {formatar_numero(saldo)}")
     await interaction.response.send_message("📒 **Saldos atuais:**\n" + "\n".join(linhas))
 
 @tree.command(name="resetar", description="(Admin) Reseta os saldos e taxa")
