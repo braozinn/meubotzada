@@ -5,7 +5,7 @@ import json
 import os
 
 intents = discord.Intents.default()
-bot = commands.Bot(command_prefix='!', intents=intents)
+bot = commands.Bot(command_prefix='/', intents=intents)
 
 # Carregar os dados
 def carregar_dados():
