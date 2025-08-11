@@ -85,7 +85,7 @@ async def registrar_loot(interaction: discord.Interaction, prata: int, loot: int
         mentions_divisao = re.findall(r'<@!?(\d+)>', participantes_divisao)
         divisao_ids = [int(user_id) for user_id in mentions_divisao]
     
-    # Calculate division value if there are division participants
+    # Calculate division value and update balances for participants
     valor_por_divisao = 0
     if divisao_ids:
         valor_por_divisao = int(com_taxa / len(divisao_ids))
