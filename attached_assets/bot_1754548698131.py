@@ -3,6 +3,7 @@ import discord
 from discord import app_commands
 import json
 import os
+import re
 
 intents = discord.Intents.default()
 client = discord.Client(intents=intents)
@@ -65,25 +66,73 @@ async def saldo(interaction: discord.Interaction):
     await interaction.response.send_message(f"💳 {interaction.user.display_name}, seu saldo é: {formatar_numero(saldo_usuario)}")
 
 @tree.command(name="registrar_loot", description="Registra um loot e divide entre os participantes")
-@app_commands.describe(prata="Prata obtida", loot="Valor do loot", repair="Custos de reparo", participantes="Número de participantes")
-async def registrar_loot(interaction: discord.Interaction, prata: int, loot: int, repair: int, participantes: int):
+@app_commands.describe(
+    prata="Prata obtida", 
+    loot="Valor do loot", 
+    repair="Custos de reparo", 
+    participantes_marcados="Usuários marcados para receber o loot (ex: @user1 @user2)", 
+    participantes_divisao="Usuários para dividir o saldo entre eles (ex: @user1 @user2)"
+)
+async def registrar_loot(interaction: discord.Interaction, prata: int, loot: int, repair: int, participantes_marcados: str, participantes_divisao: str = ""):
     dados = carregar_dados()
     taxa = dados["taxa"]
     loot_total = prata + loot
     liquido = loot_total - repair
     com_taxa = liquido * (1 - taxa / 100)
-    por_pessoa = int(com_taxa / participantes)
+    
+    # Process marked participants (who receive the loot directly)
+    marcados_ids = []
+    if participantes_marcados:
+        # Extract user IDs from mentions (@user format)
+        mentions = re.findall(r'<@!?(\d+)>', participantes_marcados)
+        marcados_ids = [int(user_id) for user_id in mentions]
+    
+    # Process division participants (who get the balance divided among them)
+    divisao_ids = []
+    if participantes_divisao:
+        mentions_divisao = re.findall(r'<@!?(\d+)>', participantes_divisao)
+        divisao_ids = [int(user_id) for user_id in mentions_divisao]
+    
+    # Add loot value directly to marked participants
+    valor_por_marcado = 0
+    if marcados_ids:
+        valor_por_marcado = int(com_taxa / len(marcados_ids))
+        for user_id in marcados_ids:
+            id_str = str(user_id)
+            saldo_atual = dados["saldos"].get(id_str, 0)
+            dados["saldos"][id_str] = saldo_atual + valor_por_marcado
+    
+    # Calculate division value if there are division participants
+    valor_por_divisao = 0
+    if divisao_ids:
+        valor_por_divisao = int(com_taxa / len(divisao_ids))
+        for user_id in divisao_ids:
+            id_str = str(user_id)
+            saldo_atual = dados["saldos"].get(id_str, 0)
+            dados["saldos"][id_str] = saldo_atual + valor_por_divisao
+    
+    salvar_dados(dados)
+    
+    # Prepare response message
+    response_lines = [
+        f"🪙 Prata: {formatar_numero(prata)}",
+        f"⚔️ Loot: {formatar_numero(loot)}",
+        f"💰 Loot total: {formatar_numero(loot_total)}",
+        f"🔧 Custos de reparo: {formatar_numero(repair)}",
+        f"💎 Líquido: {formatar_numero(liquido)}",
+        f"📊 Taxa atual: {taxa}%",
+        f"💰 Valor após taxa: {formatar_numero(com_taxa)}"
+    ]
+    
+    if marcados_ids:
+        response_lines.append(f"👥 Participantes marcados: {len(marcados_ids)}")
+        response_lines.append(f"📤 Valor por pessoa marcada: {formatar_numero(valor_por_marcado)}")
+    
+    if divisao_ids:
+        response_lines.append(f"👥 Participantes para divisão: {len(divisao_ids)}")
+        response_lines.append(f"📤 Valor por pessoa na divisão: {formatar_numero(valor_por_divisao)}")
 
-    await interaction.response.send_message(
-        f"🪙 Prata: {formatar_numero(prata)}\n"
-        f"⚔️ Loot: {formatar_numero(loot)}\n"
-        f"💰 Loot total: {formatar_numero(loot_total)}\n"
-        f"🔧 Custos de reparo: {formatar_numero(repair)}\n"
-        f"💎 Líquido: {formatar_numero(liquido)}\n"
-        f"👥 Participantes: {participantes}\n"
-        f"📊 Taxa atual: {taxa}%\n"
-        f"📤 Valor por pessoa: {formatar_numero(por_pessoa)}"
-    )
+    await interaction.response.send_message("\n".join(response_lines))
 
 @tree.command(name="listar_saldos", description="Mostra a lista de todos os saldos")
 async def listar_saldos(interaction: discord.Interaction):
