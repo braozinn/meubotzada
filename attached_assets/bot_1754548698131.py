@@ -70,37 +70,20 @@ async def saldo(interaction: discord.Interaction):
     prata="Prata obtida", 
     loot="Valor do loot", 
     repair="Custos de reparo", 
-    participantes_marcados="Usuários marcados para receber o loot (ex: @user1 @user2)", 
     participantes_divisao="Usuários para dividir o saldo entre eles (ex: @user1 @user2)"
 )
-async def registrar_loot(interaction: discord.Interaction, prata: int, loot: int, repair: int, participantes_marcados: str, participantes_divisao: str = ""):
+async def registrar_loot(interaction: discord.Interaction, prata: int, loot: int, repair: int, participantes_divisao: str):
     dados = carregar_dados()
     taxa = dados["taxa"]
     loot_total = prata + loot
     liquido = loot_total - repair
     com_taxa = liquido * (1 - taxa / 100)
     
-    # Process marked participants (who receive the loot directly)
-    marcados_ids = []
-    if participantes_marcados:
-        # Extract user IDs from mentions (@user format)
-        mentions = re.findall(r'<@!?(\d+)>', participantes_marcados)
-        marcados_ids = [int(user_id) for user_id in mentions]
-    
     # Process division participants (who get the balance divided among them)
     divisao_ids = []
     if participantes_divisao:
         mentions_divisao = re.findall(r'<@!?(\d+)>', participantes_divisao)
         divisao_ids = [int(user_id) for user_id in mentions_divisao]
-    
-    # Add loot value directly to marked participants
-    valor_por_marcado = 0
-    if marcados_ids:
-        valor_por_marcado = int(com_taxa / len(marcados_ids))
-        for user_id in marcados_ids:
-            id_str = str(user_id)
-            saldo_atual = dados["saldos"].get(id_str, 0)
-            dados["saldos"][id_str] = saldo_atual + valor_por_marcado
     
     # Calculate division value if there are division participants
     valor_por_divisao = 0
@@ -124,13 +107,9 @@ async def registrar_loot(interaction: discord.Interaction, prata: int, loot: int
         f"💰 Valor após taxa: {formatar_numero(com_taxa)}"
     ]
     
-    if marcados_ids:
-        response_lines.append(f"👥 Participantes marcados: {len(marcados_ids)}")
-        response_lines.append(f"📤 Valor por pessoa marcada: {formatar_numero(valor_por_marcado)}")
-    
     if divisao_ids:
-        response_lines.append(f"👥 Participantes para divisão: {len(divisao_ids)}")
-        response_lines.append(f"📤 Valor por pessoa na divisão: {formatar_numero(valor_por_divisao)}")
+        response_lines.append(f"👥 Participantes: {len(divisao_ids)}")
+        response_lines.append(f"📤 Valor por pessoa: {formatar_numero(valor_por_divisao)}")
 
     await interaction.response.send_message("\n".join(response_lines))
 
