@@ -127,13 +127,18 @@ async def listar_saldos(interaction: discord.Interaction):
     # Sort saldos by value (highest to lowest)
     saldos_ordenados = sorted(dados["saldos"].items(), key=lambda x: x[1], reverse=True)
     
+    total_balance = 0
     for user_id, saldo in saldos_ordenados:
+        total_balance += saldo
         try:
             user = await client.fetch_user(int(user_id))
             linhas.append(f"{user.mention} – {formatar_numero(saldo)}")
         except:
             # If user fetch fails, use user ID as fallback
             linhas.append(f"<@{user_id}> – {formatar_numero(saldo)}")
+    
+    # Add total balance at the end
+    linhas.append(f"\n💰 **Total a pagar: {formatar_numero(total_balance)}**")
     
     # Split message if too long
     message = "📒 **Saldos atuais:**\n" + "\n".join(linhas)
