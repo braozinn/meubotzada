@@ -115,18 +115,46 @@ async def registrar_loot(interaction: discord.Interaction, prata: int, loot: int
 
 @tree.command(name="listar_saldos", description="Mostra a lista de todos os saldos")
 async def listar_saldos(interaction: discord.Interaction):
+    # Respond immediately to avoid timeout
+    await interaction.response.defer()
+    
     dados = carregar_dados()
     if not dados["saldos"]:
-        await interaction.response.send_message("📭 Nenhum saldo registrado.")
+        await interaction.followup.send("📭 Nenhum saldo registrado.")
         return
+    
     linhas = []
     # Sort saldos by value (highest to lowest)
     saldos_ordenados = sorted(dados["saldos"].items(), key=lambda x: x[1], reverse=True)
     
     for user_id, saldo in saldos_ordenados:
-        user = await client.fetch_user(int(user_id))
-        linhas.append(f"{user.mention} – {formatar_numero(saldo)}")
-    await interaction.response.send_message("📒 **Saldos atuais:**\n" + "\n".join(linhas))
+        try:
+            user = await client.fetch_user(int(user_id))
+            linhas.append(f"{user.mention} – {formatar_numero(saldo)}")
+        except:
+            # If user fetch fails, use user ID as fallback
+            linhas.append(f"<@{user_id}> – {formatar_numero(saldo)}")
+    
+    # Split message if too long
+    message = "📒 **Saldos atuais:**\n" + "\n".join(linhas)
+    if len(message) > 2000:
+        # Split into chunks if message is too long
+        chunks = []
+        current_chunk = "📒 **Saldos atuais:**\n"
+        for linha in linhas:
+            if len(current_chunk + linha + "\n") > 1900:
+                chunks.append(current_chunk)
+                current_chunk = linha + "\n"
+            else:
+                current_chunk += linha + "\n"
+        if current_chunk:
+            chunks.append(current_chunk)
+        
+        await interaction.followup.send(chunks[0])
+        for chunk in chunks[1:]:
+            await interaction.followup.send(chunk)
+    else:
+        await interaction.followup.send(message)
 
 @tree.command(name="resetar", description="(Admin) Reseta os saldos e taxa")
 async def resetar(interaction: discord.Interaction):
